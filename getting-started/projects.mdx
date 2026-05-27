@@ -1,0 +1,47 @@
+---
+title: "Projects"
+description: "Workspaces — agents, tasks, memory, and workflows per project"
+icon: "folder"
+sidebarTitle: "Projects"
+---
+
+## What is a project?
+
+A **project** is your workspace in CtrlNode. Each project has its own:
+
+- Agents (**Team**)
+- Tasks and Kanban board
+- **Memory** (files and instructions)
+- **Workflows** (pipeline definitions)
+- **Routines** (scheduled runs)
+- **Events** (audit stream)
+
+Use one project per product, client, or team.
+
+![Projects list in CtrlNode](https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/docs/product-screenshots/docs/product-screenshots/01-projects.png)
+
+## Open Projects
+
+Route: `/projects`
+
+- **New project** — name \+ **agent type** (CLI badge: OpenClaw, Cursor, Claude, etc.)
+- **Select** a card to enter the project (sidebar shows CLI \+ project name)
+- **Archive / restore / delete** from the project menu
+
+## Switching projects
+
+Click the **project context** in the sidebar (colored CLI badge \+ name) to return to the project list.
+
+## After you create a project
+
+You are redirected to:
+
+```text
+/projects/{projectId}/dashboard
+```
+
+<Tip>
+  First-time users may complete `/setup` (project → token → agent → task) before seeing the full layout.
+</Tip>
+
+Next: [Dashboard](/getting-started/dashboard)

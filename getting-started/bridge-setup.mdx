@@ -1,0 +1,70 @@
+---
+title: "Bridge Setup"
+description: "Pairing tokens, install scripts, and connection status"
+icon: "link"
+sidebarTitle: "Bridge Setup"
+---
+
+## Route
+
+```text
+/system/bridge-tokens
+```
+
+Breadcrumb: **SYSTEM → BRIDGE SETUP**
+
+<Warning>
+  **This is the most important step.** Without a connected Bridge, agents do not appear in Team and tasks are not dispatched.
+</Warning>
+
+![Bridge setup and pairing tokens](https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/docs/product-screenshots/docs/product-screenshots/11-bridge-setup.png)
+
+## Bridge status
+
+Green dot = **Connected** (shows active agent count). Red = **Disconnected** — verify the Bridge process is running with a valid token.
+
+## Pairing tokens
+
+1. Click **New Token**
+2. Copy the token when shown — **it will not be displayed again**
+3. Revoke old tokens you no longer use
+
+Regenerate from `/setup/token` during onboarding if needed.
+
+## Install
+
+**Windows (PowerShell):**
+
+```powershell
+iwr https://github.com/ctrlnode-ai/ctrlnode/releases/latest/download/install.ps1 | iex
+```
+
+**Linux / macOS:**
+
+```bash
+curl -fsSL https://github.com/ctrlnode-ai/ctrlnode/releases/latest/download/install.sh | bash
+```
+
+Installers write `~/.ctrlnode/.env` with `PAIRING_TOKEN` and workspace paths.
+
+## Run
+
+```bash
+PAIRING_TOKEN=<your-token> ./ctrlnode-bridge
+```
+
+Or run `./ctrlnode-bridge` and use the interactive wizard.
+
+<Tip>
+  Open source Bridge: [github.com/ctrlnode-ai/ctrlnode](https://github.com/ctrlnode-ai/ctrlnode)
+</Tip>
+
+## Troubleshooting
+
+| Issue | Check |
+| --- | --- |
+| Stays disconnected | Token copied correctly; Bridge process running |
+| Auth errors | No duplicate `PAIRING_TOKEN=` in `.env`; shell env not overriding file |
+| Agents missing | Bridge connected; agent registered in **Team** |
+
+Previous: [Events](/getting-started/events) · [Quickstart](/quickstart)

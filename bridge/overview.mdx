@@ -1,0 +1,96 @@
+The **Bridge** is the open-source agent runtime you install on your own machine. [CtrlNode](https://app.ctrlnode.ai) is the control plane in the browser; the Bridge executes tasks locally and streams results back over a single **outbound** WebSocket. Your repositories and agent workspaces stay on your machine.
+
+Source code: [github.com/ctrlnode-ai/ctrlnode](https://github.com/ctrlnode-ai/ctrlnode)
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph cloud [CtrlNode cloud]
+    App[Web app]
+    API[API + SignalR]
+  end
+  subgraph local [Your machine]
+    Bridge[ctrlnode-bridge]
+    CLI[Agent CLIs / SDKs]
+    WS[Agent workspaces]
+  end
+  App --> API
+  Bridge -->|outbound WSS| API
+  App -->|live updates| API
+  Bridge --> CLI
+  CLI --> WS
+```
+
+| Component | Role |
+| --- | --- |
+| **Web app** | Tasks, Kanban, workflows, routines, team, tokens |
+| **Bridge** | Persistent connection, dispatch, file sync, provider routing |
+| **Providers** | OpenClaw, Claude, Copilot, Gemini, Codex, Cursor (see [Providers](/bridge/providers)) |
+
+No inbound ports are required. The Bridge works behind NAT, in Docker, and on headless VPS hosts.
+
+## Pairing
+
+1. Sign in at [app.ctrlnode.ai](https://app.ctrlnode.ai).
+2. Open **System → Bridge Setup** (or complete the setup wizard token step).
+3. **Generate** a pairing token and copy it once.
+4. Start the Bridge with that token (see [Install](/bridge/install)).
+
+The Bridge sends a `handshake` with its version and enabled providers. CtrlNode marks the org as connected when the socket is live.
+
+## Configuration file
+
+On first run, the interactive wizard (or your installer) typically writes:
+
+```text
+~/.ctrlnode/.env
+```
+
+The Bridge also reads `.env` from the current working directory and from `{AGENTS_FOLDER}/.ctrlnode/.env`. **Shell environment variables override file values** — if `PAIRING_TOKEN` is set in your terminal, it wins over the file.
+
+## Workspaces
+
+Non-OpenClaw providers store task and workspace data under:
+
+```text
+{AGENTS_FOLDER}/.ctrlnode/tasks/...
+```
+
+Install scripts set `AGENTS_FOLDER` to your home directory by default. Each agent has a workspace folder; CtrlNode can push `AGENTS.md` and read task artifacts when the Bridge is connected.
+
+OpenClaw uses paths from `openclaw.json` and talks to a local HTTP gateway (default `http://localhost:18789`).
+
+## Agent routing
+
+When you create a **project**, you pick a default **agent type** (CLI). Each **agent** in Team is registered with that type. On connect, CtrlNode sends `sync_{provider}_agents` messages so the Bridge maps agent IDs to the correct provider implementation.
+
+| Project agent type | Bridge provider id |
+| --- | --- |
+| `OpenClaw` | `openclaw` |
+| `ClaudeCode` | `claude` |
+| `ClaudeAgentSdk` | `claude-sdk` |
+| `Copilot` | `copilot` |
+| `Gemini` | `gemini` |
+| `CodexSdk` | `codex` |
+| `Cursor` | `cursor` |
+
+Tasks dispatched to an agent run on the matching provider. You can mix providers in one Bridge process (for example Copilot for one workflow step and Codex for the next).
+
+## What the Bridge does at runtime
+
+- **Dispatch** — receives task intents, runs the provider, streams stdout/activity to CtrlNode
+- **Terminal states** — reports `completed`, `blocked`, or `failed` (including auth errors from the underlying CLI)
+- **File events** — notifies the app when agents write under task folders
+- **Models** — reports available models per provider after connect (shown in the agent editor)
+- **Sync** — registers agents from CtrlNode; OpenClaw can additionally discover local `openclaw.json` agents
+
+## Related docs
+
+| Topic | Page |
+| --- | --- |
+| Install scripts | [Install](/bridge/install) |
+| Environment variables | [Configuration](/bridge/configuration) |
+| Per-CLI setup | [Providers](/bridge/providers) |
+| Tokens in the UI | [Bridge Setup](/getting-started/bridge-setup) |
+| First-time wizard | [Quickstart](/quickstart) |

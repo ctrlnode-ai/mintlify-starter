@@ -1,0 +1,165 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "CtrlNode",
+  "colors": {
+    "primary": "#16A34A",
+    "light": "#07C983",
+    "dark": "#15803D"
+  },
+  "favicon": "/favicon.svg",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Web app",
+            "pages": [
+              "index",
+              "quickstart",
+              "getting-started/projects",
+              "getting-started/dashboard",
+              "getting-started/tasks",
+              "getting-started/routines",
+              "getting-started/workflows",
+              "getting-started/team",
+              "getting-started/memory",
+              "getting-started/events",
+              "getting-started/bridge-setup"
+            ]
+          },
+          {
+            "group": "Routines",
+            "pages": [
+              "routines/overview",
+              "routines/schedules-and-triggers",
+              "routines/runs-and-history"
+            ]
+          },
+          {
+            "group": "Workflows",
+            "pages": [
+              "workflows/overview",
+              "workflows/triggers",
+              "workflows/steps-and-activation",
+              "workflows/status-and-recovery",
+              "workflows/routines-vs-workflows"
+            ]
+          },
+          {
+            "group": "Tasks",
+            "pages": [
+              "tasks/overview",
+              "tasks/kanban-and-states",
+              "tasks/task-detail",
+              "tasks/workflow-and-routine-tasks"
+            ]
+          },
+          {
+            "group": "Events",
+            "pages": [
+              "events/overview",
+              "events/feed-and-filters",
+              "events/real-time-updates"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Bridge",
+        "href": "bridge/overview",
+        "pages": [
+          "bridge/overview",
+          "bridge/install",
+          "bridge/configuration",
+          {
+            "group": "Providers",
+            "pages": [
+              "bridge/providers",
+              "bridge/providers/openclaw",
+              "bridge/providers/claude-code",
+              "bridge/providers/claude-sdk",
+              "bridge/providers/copilot",
+              "bridge/providers/gemini",
+              "bridge/providers/codex",
+              "bridge/providers/cursor"
+            ]
+          }
+        ]
+      }
+    ],
+    "global": {
+      "anchors": [
+        {
+          "anchor": "Website",
+          "href": "https://ctrlnode.ai",
+          "icon": "book-open-cover",
+          "hidden": true
+        },
+        {
+          "anchor": "GitHub",
+          "href": "https://github.com/ctrlnode-ai/ctrlnode",
+          "icon": "newspaper",
+          "hidden": true
+        }
+      ]
+    }
+  },
+  "logo": {
+    "light": "https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/docs/product-screenshots/docs/mintlify/logo/light.svg",
+    "dark": "https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/docs/product-screenshots/docs/mintlify/logo/dark.svg"
+  },
+  "navbar": {
+    "links": [
+      {
+        "href": "https://app.ctrlnode.ai",
+        "label": "Product"
+      },
+      {
+        "href": "https://github.com/ctrlnode-ai/ctrlnode",
+        "type": "github"
+      },
+      {
+        "href": "https://github.com/ctrlnode-ai/ctrlnode/releases",
+        "label": "Releases"
+      },
+      {
+        "href": "https://github.com/ctrlnode-ai/ctrlnode/discussions",
+        "type": "discord"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Open app",
+      "href": "https://app.ctrlnode.ai"
+    }
+  },
+  "contextual": {
+    "options": [
+     "copy",
+     "view",
+     "chatgpt",
+     "claude",
+     "perplexity",
+     "mcp",
+     "cursor",
+     "vscode"
+   ]
+  },
+  "footer": {
+    "socials": {
+      "x": "https://x.com/mintlify",
+      "github": "https://github.com/mintlify",
+      "linkedin": "https://linkedin.com/company/mintlify"
+    }
+  },
+  "description": "Documentation for the CtrlNode web app and open-source Bridge — tasks, routines, workflows, and agent orchestration.",
+  "redirects": [
+    {
+      "source": "/development",
+      "destination": "/",
+      "permanent": true
+    }
+  ]
+}

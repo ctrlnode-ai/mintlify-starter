@@ -1,0 +1,117 @@
+Install the open-source Bridge binary from [github.com/ctrlnode-ai/ctrlnode](https://github.com/ctrlnode-ai/ctrlnode), pair it with CtrlNode, and confirm the app shows **connected**.
+
+## Before you start
+
+- A CtrlNode account at [app.ctrlnode.ai](https://app.ctrlnode.ai)
+- A **pairing token** from **System → Bridge Setup** or the setup wizard **Token** step
+- Network egress to `wss://api.ctrlnode.ai` (default control plane)
+
+## One-line installers
+
+<Tabs>
+  <Tab title="Windows (PowerShell)">
+    ```powershell
+    irm https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/main/install.ps1 | iex
+    ```
+
+    The script:
+
+    - Downloads the latest `ctrlnode-bridge.exe` from GitHub Releases
+    - Installs to `%LOCALAPPDATA%\Programs\ctrlnode` (or a path you choose)
+    - Adds the folder to your user **PATH**
+    - Sets `AGENTS_FOLDER` to your profile directory (workspace parent)
+    - Optionally starts the Bridge when you answer **y** at the end
+  </Tab>
+  <Tab title="Linux / macOS">
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/main/install.sh | sh
+    ```
+
+    Custom install directory:
+
+    ```bash
+    curl -fsSL https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/main/install.sh | sh -s -- --dir ~/.local/bin
+    ```
+
+    The script picks the correct Linux binary (`x64` vs `x64-baseline` based on AVX2) or `darwin-arm64` on Apple Silicon.
+  </Tab>
+</Tabs>
+
+## Manual download
+
+| Platform | Asset |
+| --- | --- |
+| Linux x64 (AVX2) | `ctrlnode-bridge-linux-x64` |
+| Linux x64 (older CPUs / many cloud VMs) | `ctrlnode-bridge-linux-x64-baseline` |
+| macOS Apple Silicon | `ctrlnode-bridge-darwin-arm64` |
+| Windows x64 | `ctrlnode-bridge.exe` |
+
+Download from [GitHub Releases](https://github.com/ctrlnode-ai/ctrlnode/releases). On Linux, check CPU features:
+
+```bash
+grep -o "avx[^ ]*" /proc/cpuinfo | head -1
+```
+
+`avx2` → standard binary; otherwise use `-baseline`.
+
+## Pairing token
+
+<Warning>
+  Copy the token when generated — you cannot view it again. Create a new token from Bridge Setup if you lose it.
+</Warning>
+
+<Tabs>
+  <Tab title="Windows">
+    ```powershell
+    $env:PAIRING_TOKEN="<paste-token>"
+    ctrlnode-bridge
+    ```
+  </Tab>
+  <Tab title="Linux / macOS">
+    ```bash
+    PAIRING_TOKEN=<paste-token> ./ctrlnode-bridge
+    ```
+  </Tab>
+</Tabs>
+
+Or run `ctrlnode-bridge` with no env vars and complete the **interactive wizard** — it writes `~/.ctrlnode/.env`.
+
+### Token precedence
+
+| Source | Wins? |
+| --- | --- |
+| Variable already in shell (`$env:PAIRING_TOKEN` / `export PAIRING_TOKEN`) | **Yes** — overrides file |
+| `~/.ctrlnode/.env` | Used when shell is unset |
+| Wizard prompt | Used on first interactive run |
+
+If pairing fails after copying a new token, **unset** the shell variable and rely on the file:
+
+```powershell
+Remove-Item Env:PAIRING_TOKEN -ErrorAction SilentlyContinue
+```
+
+```bash
+unset PAIRING_TOKEN
+```
+
+<Tip>
+  Avoid pasting `PAIRING_TOKEN=` twice in `.env` (some editors duplicate the prefix). The installer normalizes common mistakes; when editing by hand, use exactly one `PAIRING_TOKEN=...` line.
+</Tip>
+
+## Verify in CtrlNode
+
+1. Open **System → Bridge Setup** — status should show **Connected** (green).
+2. Complete **Team** or setup **Agent** — agents should appear when registered.
+3. Dispatch a test task — it should move to **In progress** and stream activity.
+
+If the footer shows Bridge offline, see [Configuration](/bridge/configuration) and [Providers](/bridge/providers) for CLI prerequisites.
+
+## Run as a service (optional)
+
+The Bridge is a single long-lived process. Use your platform's service manager (`systemd`, Windows Task Scheduler, or a process supervisor) to restart on boot. Point the service at the same user account that owns `AGENTS_FOLDER` and `~/.ctrlnode/.env`.
+
+## Next steps
+
+- [Bridge configuration](/bridge/configuration) — `PROVIDERS`, API keys, timeouts
+- [Providers](/bridge/providers) — install Copilot, Claude, Cursor, etc.
+- [Bridge overview](/bridge/overview) — architecture and routing

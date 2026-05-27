@@ -1,0 +1,71 @@
+---
+title: "Gemini CLI provider"
+description: "Bridge provider gemini — Google Gemini CLI via ACP"
+icon: "google"
+sidebarTitle: "Gemini"
+---
+
+Provider id: **`gemini`** · CtrlNode agent type: **`Gemini`**
+
+Runs the [`@google/gemini-cli`](https://google-gemini.github.io/gemini-cli/) through **ACP** on stdio.
+
+## When to use it
+
+- You want Google Gemini models for coding tasks from CtrlNode
+- You use `gemini` locally or on a VPS with API access
+
+## Prerequisites
+
+- **Node.js 20\+**
+- Gemini CLI:
+
+```bash
+npm install -g @google/gemini-cli
+gemini --version
+```
+
+## Authentication
+
+**Option A — API key**
+
+```env
+GEMINI_API_KEY=AIza...
+```
+
+**Option B — Google login**
+
+```bash
+gemini auth login
+```
+
+## Environment variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | — | Google AI / Gemini API key |
+| `GEMINI_TIMEOUT_MINUTES` | `10` | Task timeout |
+| `AGENTS_FOLDER` | Home | Workspace root |
+
+## Example `.env`
+
+```env
+PAIRING_TOKEN=...
+PROVIDERS=gemini
+GEMINI_API_KEY=AIza...
+```
+
+## CtrlNode setup
+
+1. Project agent type **Gemini**
+2. Register agents in **Team**
+3. Pick model in the agent editor when the Bridge reports available models
+
+## Troubleshooting
+
+| Issue | Fix |
+| --- | --- |
+| CLI not found | Install globally; add `~/.local/bin` to PATH on Linux |
+| Auth errors | `gemini auth login` or valid `GEMINI_API_KEY` |
+| Empty model list | API key optional for dispatch; key helps model listing |
+
+[← All providers](/bridge/providers)

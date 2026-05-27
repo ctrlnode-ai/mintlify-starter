@@ -1,0 +1,122 @@
+---
+title: "Quickstart"
+description: "Sign in → Project → Token → Agent → Task (full setup guide)"
+icon: "rocket"
+sidebarTitle: "Quickstart"
+---
+
+Get from zero to a **dispatched first task** in about fifteen minutes. You need an account at [app.ctrlnode.ai](https://app.ctrlnode.ai) and a machine where you can run the open-source [Bridge](https://github.com/ctrlnode-ai/ctrlnode).
+
+## Overview
+
+```mermaid
+flowchart LR
+  A[Sign in] --> B[Setup wizard]
+  B --> C[Project]
+  C --> D[Token + Bridge]
+  D --> E[Agent]
+  E --> F[First task]
+  F --> G[Dashboard]
+```
+
+| Step | Route | What you do |
+| --- | --- | --- |
+| 1 | `/setup/project` | Name the project and pick default **agent type** (CLI) |
+| 2 | `/setup/token` | Install Bridge, generate **pairing token**, wait until connected |
+| 3 | `/setup/agent` | Create your first agent (requires Bridge online) |
+| 4 | `/setup/task` | Create and dispatch a task to the agent |
+
+When step 4 succeeds, `setup_completed_at` is set and you land in the normal app (dashboard, Kanban, workflows).
+
+<Warning>
+  Use in-app navigation between setup steps. Avoid hard-refreshing mid-wizard or you may see a loading screen.
+</Warning>
+
+## Step 1 — Project
+
+- **Project name** and **slug** (auto-filled from the name)
+- **Agent type** — default CLI badge for the project (Claude, Copilot, Cursor, Gemini, Codex, Hermes, OpenClaw)
+
+Continue to **Token** with `?projectId=<uuid>`.
+
+## Step 2 — Pair the Bridge
+
+The Bridge dials **out** to CtrlNode. You do not open inbound ports.
+
+### Install
+
+<Tabs>
+  <Tab title="Windows">
+    ```powershell
+    irm https://github.com/ctrlnode-ai/ctrlnode/releases/latest/download/install.ps1 | iex
+    ```
+  </Tab>
+  <Tab title="Linux / macOS">
+    ```bash
+    curl -fsSL https://github.com/ctrlnode-ai/ctrlnode/releases/latest/download/install.sh | bash
+    ```
+  </Tab>
+</Tabs>
+
+### Pairing token
+
+On the token step, click **GENERATE TOKEN →**, copy it once, then run:
+
+<Tabs>
+  <Tab title="Windows">
+    ```powershell
+    $env:PAIRING_TOKEN="<paste-token>"; ctrlnode-bridge
+    ```
+  </Tab>
+  <Tab title="Linux / macOS">
+    ```bash
+    PAIRING_TOKEN=<paste-token> ./ctrlnode-bridge
+    ```
+  </Tab>
+</Tabs>
+
+Or run `ctrlnode-bridge` and complete the interactive wizard (writes `~/.ctrlnode/.env`).
+
+<Tip>
+  You can create more tokens later under **System → Bridge Setup** (`/system/bridge-tokens`). See [Bridge configuration](/bridge/configuration) for `PROVIDERS` and API keys.
+</Tip>
+
+Wait until the UI shows **connected**, then continue.
+
+## Step 3 — Agent
+
+**Requires Bridge connected.**
+
+- **Name** (required), optional **role**, **model**, and **instructions**
+- If exactly one agent is registered on the Bridge, it may auto-link
+
+## Step 4 — First task
+
+- **Title** and **agent instructions** (markdown supported)
+- Optional **input files** uploaded before dispatch
+- Submit sets status to **inbox** and sends work to the Bridge
+
+## What's next
+
+| Goal | Doc |
+| --- | --- |
+| Mission overview | [Dashboard](/getting-started/dashboard) |
+| Day-to-day work | [Tasks](/getting-started/tasks) |
+| Tokens in the UI | [Bridge Setup](/getting-started/bridge-setup) |
+| Bridge internals | [Bridge overview](/bridge/overview) |
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Bridge stays disconnected">
+    Confirm the process is running, the token is correct, and `SAAS_URL` matches your environment. See [Bridge configuration](/bridge/configuration).
+  </Accordion>
+
+  <Accordion title="Agent step returns Bridge not connected">
+    Finish step 2 until connected. Regenerate a token from Bridge Setup if needed.
+  </Accordion>
+
+  <Accordion title="Stale PAIRING_TOKEN in the shell">
+    A value in your terminal can override `~/.ctrlnode/.env`. Unset `$env:PAIRING_TOKEN` (Windows) or `unset PAIRING_TOKEN` (Unix) before starting the Bridge.
+  </Accordion>
+</AccordionGroup>

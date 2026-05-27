@@ -1,0 +1,101 @@
+The Bridge loads one implementation per **provider id**. When you assign a task to an agent, CtrlNode sends it to the Bridge with that agent's provider; the Bridge runs the matching CLI or SDK on your machine.
+
+Open-source reference: [github.com/ctrlnode-ai/ctrlnode](https://github.com/ctrlnode-ai/ctrlnode) (`src/providers/`).
+
+## Supported providers
+
+| CtrlNode agent type | Bridge id | Guide |
+| --- | --- | --- |
+| `OpenClaw` | `openclaw` | [OpenClaw](/bridge/providers/openclaw) |
+| `ClaudeCode` | `claude` | [Claude Code (CLI)](/bridge/providers/claude-code) |
+| `ClaudeAgentSdk` | `claude-sdk` | [Claude Agent SDK](/bridge/providers/claude-sdk) |
+| `Copilot` | `copilot` | [GitHub Copilot](/bridge/providers/copilot) |
+| `Gemini` | `gemini` | [Gemini CLI](/bridge/providers/gemini) |
+| `CodexSdk` | `codex` | [OpenAI Codex](/bridge/providers/codex) |
+| `Cursor` | `cursor` | [Cursor](/bridge/providers/cursor) |
+
+<Note>
+  Pick the **agent type** that matches the tool you install on the Bridge host. Mixing types in one project is fine — each agent stores its own type.
+</Note>
+
+## How routing works
+
+1. You create a project with a default agent type (CLI badge in the sidebar).
+2. You register agents in **Team**; CtrlNode stores `agent_type` per agent.
+3. On Bridge connect, CtrlNode pushes `sync_{provider}_agents` with agent IDs and metadata.
+4. On **dispatch**, the Bridge resolves the agent ID → provider → runs that implementation.
+
+```mermaid
+sequenceDiagram
+  participant App as CtrlNode app
+  participant API as API
+  participant Bridge as Bridge
+  participant CLI as Agent CLI
+  App->>API: Dispatch task
+  API->>Bridge: intent (WebSocket)
+  Bridge->>CLI: provider.dispatchTask
+  CLI-->>Bridge: stream + result
+  Bridge-->>API: task_complete / blocked
+  API-->>App: SignalR update
+```
+
+## Multi-provider Bridge
+
+One Bridge process can load several providers at once:
+
+```env
+PROVIDERS=copilot,cursor,claude-sdk
+```
+
+Omit `PROVIDERS` to use the default (all built-in providers). Install only the CLIs you need; missing tools surface as clear task failures, not silent mis-routing.
+
+## Sessions and resume
+
+| Provider | Session behavior |
+| --- | --- |
+| `claude` (CLI) | Resumes via Claude CLI `--resume` when the same task continues |
+| `claude-sdk`, `copilot`, `gemini` | Fresh session per dispatch (ACP or SDK) |
+| `codex`, `cursor` | Per-agent `CODEX_HOME` / SDK runner isolation |
+| `openclaw` | OpenClaw gateway sessions |
+
+## Common troubleshooting
+
+| Symptom | Likely cause |
+| --- | --- |
+| Task stuck in **Inbox** | Bridge offline or agent not registered |
+| **Failed** with 401 | Expired API key or CLI not logged in |
+| **Agent not found** | Bridge connected before agent was created — reconnect |
+| Wrong tool ran the task | Agent type does not match installed CLI |
+| No terminal event in app | Bridge must send `contextTaskId` with dispatch (fixed in current Bridge releases) |
+
+## Per-provider documentation
+
+<CardGroup cols={2}>
+  <Card title="OpenClaw" icon="robot" href="/bridge/providers/openclaw">
+    HTTP gateway, `openclaw.json`, multi-agent orchestration
+  </Card>
+
+  <Card title="Claude Code (CLI)" icon="terminal" href="/bridge/providers/claude-code">
+    `claude` CLI, subscription or login, `CLAUDE.md` in task folder
+  </Card>
+
+  <Card title="Claude Agent SDK" icon="code" href="/bridge/providers/claude-sdk">
+    `@anthropic-ai/claude-agent-sdk`, API key, programmatic tools
+  </Card>
+
+  <Card title="GitHub Copilot" icon="github" href="/bridge/providers/copilot">
+    `@github/copilot` ACP, PAT or `copilot login`
+  </Card>
+
+  <Card title="Gemini CLI" icon="google" href="/bridge/providers/gemini">
+    `gemini` ACP, API key or Google login
+  </Card>
+
+  <Card title="OpenAI Codex" icon="openai" href="/bridge/providers/codex">
+    `@openai/codex-sdk`, `codex` CLI, `CODEX_BIN_PATH`
+  </Card>
+
+  <Card title="Cursor" icon="cursor" href="/bridge/providers/cursor">
+    `@cursor/sdk`, `CURSOR_API_KEY`, Node.js runner
+  </Card>
+</CardGroup>
