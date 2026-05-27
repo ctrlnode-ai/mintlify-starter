@@ -27,13 +27,13 @@ OpenClaw is an open-source agent executor with its own session runtime. The Brid
 | --- | --- | --- | --- |
 | `OPENCLAW_GATEWAY_TOKEN` | **Yes** | — | Token from your OpenClaw instance |
 | `OPENCLAW_GATEWAY_URL` | No | `http://localhost:18789` | Gateway base URL |
-| `AGENTS_FOLDER` | No | Home directory | Used for path resolution |
+| `BASE_PATH` | No | Home directory | Used for path resolution |
 
 Example `.env`:
 
 ```env
 PAIRING_TOKEN=...
-PROVIDERS=openclaw
+# All providers load automatically; routing uses sync_openclaw_agents from CtrlNode
 OPENCLAW_GATEWAY_TOKEN=your_gateway_token
 OPENCLAW_GATEWAY_URL=http://localhost:18789
 ```
@@ -59,20 +59,16 @@ Register matching agents in CtrlNode **Team** with agent type **OpenClaw**. The 
 ## Run the Bridge
 
 ```bash
-PAIRING_TOKEN=... PROVIDERS=openclaw OPENCLAW_GATEWAY_TOKEN=... ./ctrlnode-bridge
+PAIRING_TOKEN=... OPENCLAW_GATEWAY_TOKEN=... ctrlnode
 ```
 
-Combine with other providers:
-
-```env
-PROVIDERS=openclaw,copilot
-```
+All built-in providers load automatically; routing uses `sync_openclaw_agents` from CtrlNode when agents are registered. Set API keys and paths in `~/.ctrlnode/.env` — see [Configuration](/bridge/configuration).
 
 ## Troubleshooting
 
 | Issue | Fix |
 | --- | --- |
-| Bridge warns `openclaw.json` missing | Create config or remove `openclaw` from `PROVIDERS` |
+| Bridge warns `openclaw.json` missing | Create config; OpenClaw is skipped until config exists (other providers still work) |
 | Gateway connection refused | Start OpenClaw before the Bridge |
 | 401 from gateway | Rotate `OPENCLAW_GATEWAY_TOKEN` to match OpenClaw |
 | Agent missing in UI | Register in Team; verify Bridge connected |

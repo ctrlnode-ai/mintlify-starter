@@ -1,0 +1,57 @@
+---
+title: "Projects overview"
+description: "Workspaces — agents, tasks, files, workflows, and project work directory"
+icon: "folder"
+sidebarTitle: "Overview"
+---
+
+A **project** is your workspace in CtrlNode. Each project has its own:
+
+- Agents (**Team**)
+- Tasks and Kanban board
+- **Files** (task artifacts, workspace disk, agent files)
+- **Workflows** (pipeline definitions)
+- **Routines** (scheduled runs)
+- **Events** (audit stream)
+- Optional **Project work directory** (path on the Bridge machine)
+
+Use one project per product, client, or repository.
+
+![Projects list in CtrlNode](https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/docs/product-screenshots/docs/product-screenshots/01-projects.png)
+
+## Open Projects
+
+Route: `/projects`
+
+- **New project** — name, slug, default **agent type** (CLI badge), optional **project work directory**
+- **Select** a card to enter the project (sidebar shows CLI badge + project name)
+- **Archive / restore / delete** from the project menu
+
+Project cards show a second line under the CLI: either the configured work directory path or **Bridge workspace home** when none is set.
+
+## Switching projects
+
+Click the **project context** in the sidebar (colored CLI badge + name) to return to `/projects`.
+
+## After you create a project
+
+You are redirected to:
+
+```text
+/projects/{projectId}/dashboard
+```
+
+<Tip>
+  First-time users may complete `/setup` (project → token → agent → task) before seeing the full layout.
+</Tip>
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Project work directory" icon="folder-open" href="/projects/project-work-directory">
+    Configure the Bridge path for WORK DIRECTORY tasks and Files WORKSPACE.
+  </Card>
+  <Card title="Create task" icon="plus" href="/tasks/create-task">
+    MODE (OUTPUT ONLY vs WORK DIRECTORY) when creating tasks.
+  </Card>
+</CardGroup>

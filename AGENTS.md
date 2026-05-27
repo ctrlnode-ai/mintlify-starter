@@ -14,8 +14,11 @@
 
 ## Terminology
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
+- **Files** (sidebar label) — app route `/projects/{id}/memory`; tabs **TASKS | WORKSPACE | AGENT**
+- **Bridge binary** — `ctrlnode` (not `ctrlnode-bridge`)
+- **Workspace parent** — env `BASE_PATH`; runtime data under `{BASE_PATH}/.ctrlnode` (**CTRLNODE_ROOT**)
+- **Project work directory** — optional `repositoryPaths[0]`; when unset, WORKSPACE opens `.ctrlnode`, not raw `BASE_PATH`
+- **Providers** — all load by default; no `PROVIDERS` env; include **Hermes** in provider docs
 
 ## Style preferences
 

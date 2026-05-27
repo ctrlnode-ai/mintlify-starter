@@ -1,6 +1,6 @@
 ---
 title: "Introduction"
-description: "CtrlNode control plane for AI agents and the four-step setup wizard"
+description: "CtrlNode control plane for AI agents, Bridge architecture, and the four-step setup wizard"
 icon: "star"
 sidebarTitle: "Introduction"
 ---
@@ -20,7 +20,7 @@ CtrlNode is a **browser control plane** for AI coding agents. You plan work in t
                                   ↑
                     outbound WS   │
                                   │
-                          ctrlnode-bridge  (your machine)
+                          ctrlnode  (your machine)
                                   ↓
               Claude · Copilot · Cursor · Gemini · OpenClaw · Hermes · …
 ```
@@ -34,7 +34,7 @@ New organizations land on a fullscreen wizard at `/setup`:
 | # | Step | App route |
 | --- | --- | --- |
 | 1 | **Project** | `/setup/project` |
-| 2 | **Token** \+ pair Bridge | `/setup/token?projectId=…` |
+| 2 | **Token** + pair Bridge | `/setup/token?projectId=…` |
 | 3 | **Agent** | `/setup/agent?projectId=…` |
 | 4 | **First task** | `/setup/task?projectId=…` |
 
@@ -48,29 +48,23 @@ After step 4, onboarding is complete. You then use the normal app: dashboard, Ka
 
 <CardGroup cols={2}>
   <Card title="Web app tour" icon="browser" href="/getting-started/projects">
-    Projects, dashboard, team, memory, Bridge setup in the UI.
+    Projects, dashboard, team, files, Bridge setup in the UI.
   </Card>
-
   <Card title="Routines vs Workflows" icon="scale-balanced" href="/workflows/routines-vs-workflows">
     Scheduled single-task jobs vs multi-step pipelines.
   </Card>
-
   <Card title="Routines" icon="clock" href="/routines/overview">
     Schedules, triggers, runs, calendar.
   </Card>
-
   <Card title="Workflows" icon="diagram-project" href="/workflows/overview">
     Designer, steps, activation, recovery.
   </Card>
-
   <Card title="Tasks" icon="list-check" href="/tasks/overview">
     Kanban, states, task detail.
   </Card>
-
   <Card title="Events" icon="bolt" href="/events/overview">
     Audit feed and real-time activity.
   </Card>
-
   <Card title="Bridge (open source)" icon="bridge" href="/bridge/overview">
     Install, configuration, providers — **Bridge** tab above.
   </Card>
@@ -86,6 +80,6 @@ After step 4, onboarding is complete. You then use the normal app: dashboard, Ka
 | Routines | [/getting-started/routines](/getting-started/routines) |
 | Workflows | [/getting-started/workflows](/getting-started/workflows) |
 | Team | [/getting-started/team](/getting-started/team) |
-| Memory | [/getting-started/memory](/getting-started/memory) |
+| Files | [/getting-started/files](/getting-started/files) |
 | Events | [/getting-started/events](/getting-started/events) |
 | Bridge setup | [/getting-started/bridge-setup](/getting-started/bridge-setup) |

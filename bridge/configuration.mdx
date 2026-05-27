@@ -1,172 +1,154 @@
-Configure the Bridge with environment variables or a `.env` file. The open-source runtime reads configuration at **startup** — it does not prompt for secrets on every launch once `~/.ctrlnode/.env` exists.
+---
+title: "Bridge configuration"
+description: "BASE_PATH, .env precedence, all providers loaded, Hermes env vars, and timeouts"
+icon: "gear"
+sidebarTitle: "Configuration"
+---
+
+Configure the Bridge with environment variables or `~/.ctrlnode/.env`. The runtime reads config at **startup**; installers (`install.ps1` / `install.sh`) create the initial file.
 
 <Note>
-  **Install scripts** (`install.ps1` / `install.sh`) run the interactive setup and write `~/.ctrlnode/.env` for you. Use this page as the reference when editing that file by hand.
+  Interactive setup belongs in **install scripts**, not in the Bridge binary. After install, edit `~/.ctrlnode/.env` or your shell profile.
 </Note>
 
 ## Where settings live
 
-Search order for `.env` (first existing file is loaded; keys already in the **process environment** are never overwritten from file):
+**`.env` search order** (first existing file wins; keys already in the process environment are not overwritten from file, except installer overrides — see below):
 
-1. `./.env` (current working directory)
-2. `{AGENTS_FOLDER}/.ctrlnode/.env`
-3. `~/.env`
+1. `{BASE_PATH}/.ctrlnode/.env` (recommended — written by installers)
+2. `./.env` (current working directory)
+3. `~/.env` (home directory)
 
-**Shell environment always wins** over file values. If you export `PAIRING_TOKEN=test` in PowerShell/bash, that value overrides the token in `~/.ctrlnode/.env` — a common cause of auth failures.
+For keys `PAIRING_TOKEN`, `SAAS_URL`, and `BASE_PATH`, values in **`~/.ctrlnode/.env` from the installer override** stale shell exports so a random `PAIRING_TOKEN=test` in your profile does not break production pairing.
 
-Recommended persistent location:
-
-```text
-~/.ctrlnode/.env
-```
-
-Example minimal file:
+Example:
 
 ```env
-PAIRING_TOKEN=your_token_from_app_bridge_setup
+PAIRING_TOKEN=your_token_from_bridge_setup
 SAAS_URL=wss://api.ctrlnode.ai/ws/bridge
+BASE_PATH=C:\Users\you
+```
+
+On disk, Bridge data lives under:
+
+```text
+{BASE_PATH}/.ctrlnode/
+  tasks/              # per-task output folders (OUTPUT ONLY mode)
+  agents/             # Hermes only: optional AGENTS.md + .meta.json
+  .hermes-sessions/   # Hermes CLI conversation resume
+  .codex-agents/      # Codex per-agent CODEX_HOME
 ```
 
 ## Core connection
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `PAIRING_TOKEN` | **Yes** | — | Token from CtrlNode **Bridge Setup** (app → project → Bridge Tokens) |
-| `SAAS_URL` | No | `wss://api.ctrlnode.ai/ws/bridge` | WebSocket URL for the control plane |
+| `PAIRING_TOKEN` | **Yes** | — | Token from **Bridge Setup** in the app |
+| `SAAS_URL` | No | `wss://api.ctrlnode.ai/ws/bridge` | Control plane WebSocket URL |
 
-For self-hosted or staging stacks, set `SAAS_URL` to the `wss://…/ws/bridge` endpoint your operator provides.
-
-## Workspace layout
+## Workspace: `BASE_PATH` (replaces `AGENTS_FOLDER`)
 
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
-| `AGENTS_FOLDER` | No | User home directory | Parent directory for Bridge data |
+| `BASE_PATH` | No | User home directory | Parent directory for `{BASE_PATH}/.ctrlnode` |
 
-The Bridge creates `{AGENTS_FOLDER}/.ctrlnode/` for task folders, workspace paths, and metadata. Non–OpenClaw providers also use paths under this tree.
-
-Install scripts often set `AGENTS_FOLDER` in your shell profile so every terminal session agrees on the same root.
-
-## How providers are loaded
-
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `PROVIDERS` | No | All built-in providers | Comma-separated **subset** to load, e.g. `copilot,cursor` |
-| `PROVIDER` | No | — | Legacy alias for a single provider id |
-
-Default when unset:
-
-```text
-openclaw,claude,claude-sdk,copilot,gemini,codex,cursor
-```
-
-**Routing:** CtrlNode sends `sync_{provider}_agents` after connect. The Bridge maps each agent id to the provider that registered it. You normally **do not** need to restrict `PROVIDERS` unless you want to disable unused implementations on a small machine.
+Installers set **`BASE_PATH`** (not `AGENTS_FOLDER`). This is the “workspace parent” you choose at install time — where task folders and Bridge metadata are stored.
 
 <Warning>
-  If you set `PROVIDERS=copilot` but create a **Codex** or **Cursor** agent in the app, tasks for that agent may route incorrectly because sync for other providers never ran. Prefer the full default list unless you intentionally limit the host.
+  **`AGENTS_FOLDER` is legacy.** Do not document or set it for new installs. Use **`BASE_PATH`** only.
 </Warning>
 
-Per-provider install and credentials: [Providers](/bridge/providers).
+**Project work directory** is separate: it is configured per **project** in the web app (`repositoryPaths`), not via a Bridge env var. See [Tasks — work modes](/tasks/task-work-modes).
+
+## Providers: no `PROVIDERS` env var
+
+The Bridge **always loads all built-in providers**:
+
+```text
+openclaw, claude, claude-sdk, copilot, gemini, codex, cursor, hermes
+```
+
+| Variable | Effect today |
+| --- | --- |
+| `PROVIDERS` | **Ignored** (kept only for backwards compatibility) |
+| `PROVIDER` | **Ignored** |
+
+**Routing** is driven by CtrlNode: on connect the server sends `sync_{provider}_agents` for each CLI type. The Bridge maps each agent id → provider. Install only the CLIs you use; missing tools fail tasks with clear errors instead of silent mis-routing.
+
+<Note>
+  If `openclaw.json` is missing, OpenClaw is skipped at runtime with a warning — other providers still work.
+</Note>
+
+Per-provider setup: [Providers](/bridge/providers).
 
 ## OpenClaw paths
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `OPENCLAW_GATEWAY_URL` | `http://localhost:18789` | OpenClaw gateway HTTP base URL |
-| `OPENCLAW_GATEWAY_TOKEN` | — | Bearer token for gateway `/tools/invoke` |
-| `OPENCLAW_HOME` | `~/.openclaw` (resolved) | OpenClaw state directory root |
-| `OPENCLAW_CONFIG_PATH` | — | Explicit path to `openclaw.json` |
-| `OPENCLAW_STATE_DIR` | — | Alternative state directory hint for config resolution |
-
-If OpenClaw is in `PROVIDERS` but `openclaw.json` is missing, the Bridge logs a warning and **skips** OpenClaw rather than exiting. Other providers can still run.
+| `OPENCLAW_GATEWAY_URL` | `http://localhost:18789` | Gateway HTTP base |
+| `OPENCLAW_GATEWAY_TOKEN` | — | Bearer token for `/tools/invoke` |
+| `OPENCLAW_HOME` / `OPENCLAW_CONFIG_PATH` / `OPENCLAW_STATE_DIR` | resolved | See OpenClaw provider page |
 
 ## Provider credentials (summary)
 
-Set only what you use. Full guides: [Providers](/bridge/providers).
-
-| Provider id | Primary secrets / setup |
+| Provider id | Primary setup |
 | --- | --- |
-| `openclaw` | `OPENCLAW_GATEWAY_TOKEN`, optional `OPENCLAW_GATEWAY_URL` |
-| `claude` | Claude Code CLI login (subscription) |
-| `claude-sdk` | `ANTHROPIC_API_KEY` or `claude login` / subscription mode |
-| `copilot` | `COPILOT_GITHUB_TOKEN` or `copilot login` |
-| `gemini` | `GEMINI_API_KEY` or `GOOGLE_API_KEY`, or `gemini auth login` |
+| `openclaw` | `OPENCLAW_GATEWAY_TOKEN`, gateway URL |
+| `claude` | Claude Code CLI login |
+| `claude-sdk` | `ANTHROPIC_API_KEY` or subscription / `claude login` |
+| `copilot` | `copilot login` or `COPILOT_GITHUB_TOKEN` |
+| `gemini` | `GEMINI_API_KEY` / `GOOGLE_API_KEY` or `gemini auth login` |
 | `codex` | `CODEX_API_KEY` or `codex auth login`; optional `CODEX_BIN_PATH` |
-| `cursor` | `CURSOR_API_KEY` (required); Node.js for the SDK runner |
+| `cursor` | `CURSOR_API_KEY` (required) |
+| `hermes` | `pip install "hermes-agent[acp]"`, `hermes` on PATH; optional `HERMES_USE_ACP=false` for CLI-only |
 
-## Connection and session timing
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `HEARTBEAT_MS` | `30000` | Heartbeat interval to the control plane |
-| `RECONNECT_MS` | `5000` | Delay before reconnect after disconnect |
-| `CONNECTION_TIMEOUT_MS` | `10000` | WebSocket connect timeout |
-| `POLL_CONFIG_MS` | `60000` | Remote config poll interval |
-| `AGENT_IDLE_RESET_MS` | `15000` | Idle threshold for agent session handling |
-| `SESSION_HISTORY_POLL_MS` | `5000` | OpenClaw session history poll interval |
-| `SESSION_INACTIVITY_TIMEOUT_MINUTES` | `5` | Session inactivity cutoff |
-
-## Per-provider task timeouts
-
-Each provider supports `{PROVIDER}_TIMEOUT_MINUTES` (default **10**), for example:
-
-- `CLAUDE_TIMEOUT_MINUTES`, `CLAUDE_SDK_TIMEOUT_MINUTES`
-- `COPILOT_TIMEOUT_MINUTES`, `GEMINI_TIMEOUT_MINUTES`, `CODEX_TIMEOUT_MINUTES`, `CURSOR_TIMEOUT_MINUTES`
-
-## Claude / Copilot / Codex tuning
-
-| Variable | Provider | Description |
-| --- | --- | --- |
-| `CLAUDE_TOOLS` | `claude` | Allowed tools for CLI (default `Read,Write,Edit`) |
-| `CLAUDE_MAX_TURNS` | `claude` | Max turns (default `20`) |
-| `CLAUDE_SKIP_PERMISSIONS` | `claude` | Default `true` — avoids interactive permission prompts in unattended runs |
-| `CLAUDE_SDK_TOOLS` | `claude-sdk` | SDK tool allowlist |
-| `CLAUDE_SDK_MAX_TURNS` | `claude-sdk` | Default `50` |
-| `CLAUDE_SDK_PERMISSION_MODE` | `claude-sdk` | `bypassPermissions`, `acceptEdits`, `dontAsk` |
-| `CLAUDE_SDK_EXECUTABLE` | `claude-sdk` | Path to `claude` binary if not on PATH |
-| `CODEX_BIN_PATH` | `codex` | Absolute path when `codex` is not on PATH |
-
-## File watcher
+## Hermes-specific
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `WATCHER_USE_POLLING` | `false` | Set `true` on network filesystems (SMB, NFS) |
-| `WATCHER_POLL_INTERVAL` | `1000` | Poll interval in ms when polling is enabled |
+| `HERMES_HOME` | — | Emergency global override only; normally each agent uses `~/.hermes/profiles/{agentId}/` |
+| `HERMES_TIMEOUT_MINUTES` | `15` | Task timeout |
+| `HERMES_USE_ACP` | ACP on | Set `false` or `0` to force `hermes chat` CLI instead of `hermes acp` |
+
+See [Hermes provider](/bridge/providers/hermes).
+
+## Timers and watcher
+
+| Variable | Default |
+| --- | --- |
+| `HEARTBEAT_MS` | `30000` |
+| `RECONNECT_MS` | `5000` |
+| `CONNECTION_TIMEOUT_MS` | `10000` |
+| `POLL_CONFIG_MS` | `60000` |
+| `AGENT_IDLE_RESET_MS` | `15000` |
+| `SESSION_HISTORY_POLL_MS` | `5000` |
+| `SESSION_INACTIVITY_TIMEOUT_MINUTES` | `5` |
+| `WATCHER_USE_POLLING` | `false` |
+| `WATCHER_POLL_INTERVAL` | `1000` |
+
+Per-provider `*_TIMEOUT_MINUTES` default to **10** (Hermes **15**).
 
 ## Debugging
 
 | Variable | Description |
 | --- | --- |
-| `BRIDGE_INCOMING_DUMP_PATH` | Optional directory to dump raw inbound WebSocket payloads for support |
+| `BRIDGE_INCOMING_DUMP_PATH` | Optional directory to dump raw inbound WebSocket payloads |
 
-Run `ctrlnode-bridge` in a terminal and watch stderr for JSON logs: `handshake_sent`, `connecting`, `sync_*_agents`, and provider warnings (missing API keys, skipped OpenClaw).
-
-Re-run interactive setup only when starting from an empty config: `ctrlnode-bridge --setup` in a TTY (not used in normal service installs).
+Run `ctrlnode` in a terminal and watch stderr for `handshake_sent`, `sync_*_agents`, and provider warnings.
 
 ## Troubleshooting
 
 <AccordionGroup>
-  <Accordion title="Bridge disconnected in the app">
-    Confirm `ctrlnode-bridge` is running, `PAIRING_TOKEN` in `~/.ctrlnode/.env` is current, and no stale shell `PAIRING_TOKEN` overrides the file. Regenerate the token in **Bridge Setup** if needed.
-  </Accordion>
-
-  <Accordion title="401 or auth errors on dispatch">
-    Check the provider's API key or CLI login. The task may show **Failed** or **Blocked**; see **Events** in the app for CLI output.
-  </Accordion>
-
-  <Accordion title="Agent not found">
-    Ensure the agent exists in **Team** and the Bridge completed handshake (`sync_*_agents`). Reconnect the Bridge and refresh Team.
+  <Accordion title="Bridge disconnected">
+    Confirm `ctrlnode` is running, `PAIRING_TOKEN` in `~/.ctrlnode/.env` is current, and shell `PAIRING_TOKEN` is unset.
   </Accordion>
 
   <Accordion title="Wrong provider ran the task">
-    Verify the project's **agent type** matches the CLI you installed. Avoid restricting `PROVIDERS` to a single id unless every agent in that project uses that CLI. See [Providers](/bridge/providers).
+    Match the agent's **agent type** in Team to the installed CLI. Do not set `PROVIDERS` — it has no effect. Reconnect Bridge after creating agents.
   </Accordion>
 
-  <Accordion title="Workflow actions disabled (503)">
-    CtrlNode requires a live Bridge for run, clone, and rerun. Connect the Bridge first — see [Install](/bridge/install).
-  </Accordion>
-
-  <Accordion title="Duplicate PAIRING_TOKEN= in .env">
-    Pasting tokens sometimes adds a second `PAIRING_TOKEN=` line. Keep one line; installers normalize common mistakes.
+  <Accordion title="Tasks write outside the repo in WORK DIRECTORY mode">
+    Ensure the project has a **Project work directory** configured and the task mode is **WORK DIRECTORY**. See [Task work modes](/tasks/task-work-modes).
   </Accordion>
 </AccordionGroup>
 
@@ -175,4 +157,3 @@ Re-run interactive setup only when starting from an empty config: `ctrlnode-brid
 - [Install](/bridge/install)
 - [Providers](/bridge/providers)
 - [Overview](/bridge/overview)
-- [Bridge Setup in the app](/getting-started/bridge-setup)

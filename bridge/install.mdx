@@ -1,4 +1,11 @@
-Install the open-source Bridge binary from [github.com/ctrlnode-ai/ctrlnode](https://github.com/ctrlnode-ai/ctrlnode), pair it with CtrlNode, and confirm the app shows **connected**.
+---
+title: "Install the Bridge"
+description: "Install ctrlnode (Windows, Linux, macOS), BASE_PATH workspace, pairing token, verify connection"
+icon: "download"
+sidebarTitle: "Install"
+---
+
+Install the open-source **Bridge** binary (`ctrlnode`) from [github.com/ctrlnode-ai/ctrlnode](https://github.com/ctrlnode-ai/ctrlnode), pair it with CtrlNode, and confirm the app shows **connected**.
 
 ## Before you start
 
@@ -16,10 +23,10 @@ Install the open-source Bridge binary from [github.com/ctrlnode-ai/ctrlnode](htt
 
     The script:
 
-    - Downloads the latest `ctrlnode-bridge.exe` from GitHub Releases
+    - Downloads the latest **`ctrlnode.exe`** from GitHub Releases
     - Installs to `%LOCALAPPDATA%\Programs\ctrlnode` (or a path you choose)
-    - Adds the folder to your user **PATH**
-    - Sets `AGENTS_FOLDER` to your profile directory (workspace parent)
+    - Adds that folder to your user **PATH** (command name: `ctrlnode`)
+    - Sets **`BASE_PATH`** to your chosen workspace parent (where `{BASE_PATH}/.ctrlnode` lives)
     - Optionally starts the Bridge when you answer **y** at the end
   </Tab>
   <Tab title="Linux / macOS">
@@ -33,20 +40,20 @@ Install the open-source Bridge binary from [github.com/ctrlnode-ai/ctrlnode](htt
     curl -fsSL https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/main/install.sh | sh -s -- --dir ~/.local/bin
     ```
 
-    The script picks the correct Linux binary (`x64` vs `x64-baseline` based on AVX2) or `darwin-arm64` on Apple Silicon.
+    The script installs **`ctrlnode`** (Linux x64 or x64-baseline by CPU features, or `ctrlnode-darwin-arm64` on Apple Silicon) and sets **`BASE_PATH`** in your shell profile.
   </Tab>
 </Tabs>
 
 ## Manual download
 
-| Platform | Asset |
-| --- | --- |
-| Linux x64 (AVX2) | `ctrlnode-bridge-linux-x64` |
-| Linux x64 (older CPUs / many cloud VMs) | `ctrlnode-bridge-linux-x64-baseline` |
-| macOS Apple Silicon | `ctrlnode-bridge-darwin-arm64` |
-| Windows x64 | `ctrlnode-bridge.exe` |
+| Platform | Release asset | Command on PATH |
+| --- | --- | --- |
+| Windows x64 | `ctrlnode.exe` | `ctrlnode` |
+| Linux x64 (AVX2) | `ctrlnode-linux-x64` | `ctrlnode` |
+| Linux x64 (older CPUs / many VMs) | `ctrlnode-linux-x64-baseline` | `ctrlnode` |
+| macOS Apple Silicon | `ctrlnode-darwin-arm64` | `ctrlnode` |
 
-Download from [GitHub Releases](https://github.com/ctrlnode-ai/ctrlnode/releases). On Linux, check CPU features:
+Download from [GitHub Releases](https://github.com/ctrlnode-ai/ctrlnode/releases). On Linux:
 
 ```bash
 grep -o "avx[^ ]*" /proc/cpuinfo | head -1
@@ -54,37 +61,37 @@ grep -o "avx[^ ]*" /proc/cpuinfo | head -1
 
 `avx2` → standard binary; otherwise use `-baseline`.
 
-## Pairing token
+## Start the Bridge
 
 <Warning>
-  Copy the token when generated — you cannot view it again. Create a new token from Bridge Setup if you lose it.
+  Copy the pairing token when generated — you cannot view it again. Regenerate from **Bridge Setup** if you lose it.
 </Warning>
 
 <Tabs>
   <Tab title="Windows">
     ```powershell
     $env:PAIRING_TOKEN="<paste-token>"
-    ctrlnode-bridge
+    ctrlnode
     ```
   </Tab>
   <Tab title="Linux / macOS">
     ```bash
-    PAIRING_TOKEN=<paste-token> ./ctrlnode-bridge
+    PAIRING_TOKEN=<paste-token> ctrlnode
     ```
   </Tab>
 </Tabs>
 
-Or run `ctrlnode-bridge` with no env vars and complete the **interactive wizard** — it writes `~/.ctrlnode/.env`.
+Installers also write `~/.ctrlnode/.env` with `PAIRING_TOKEN`, `SAAS_URL`, and `BASE_PATH` when you use the interactive flow.
 
-### Token precedence
+### Token and `BASE_PATH` precedence
 
 | Source | Wins? |
 | --- | --- |
-| Variable already in shell (`$env:PAIRING_TOKEN` / `export PAIRING_TOKEN`) | **Yes** — overrides file |
-| `~/.ctrlnode/.env` | Used when shell is unset |
-| Wizard prompt | Used on first interactive run |
+| Shell (`$env:PAIRING_TOKEN`, `$env:BASE_PATH`, etc.) | **Yes** — overrides `.env` for most keys |
+| `~/.ctrlnode/.env` from installer | Authoritative for `PAIRING_TOKEN`, `SAAS_URL`, `BASE_PATH` when present |
+| First-run prompts | Used when keys are missing |
 
-If pairing fails after copying a new token, **unset** the shell variable and rely on the file:
+If pairing fails after a new token, unset stale shell variables:
 
 ```powershell
 Remove-Item Env:PAIRING_TOKEN -ErrorAction SilentlyContinue
@@ -94,24 +101,18 @@ Remove-Item Env:PAIRING_TOKEN -ErrorAction SilentlyContinue
 unset PAIRING_TOKEN
 ```
 
-<Tip>
-  Avoid pasting `PAIRING_TOKEN=` twice in `.env` (some editors duplicate the prefix). The installer normalizes common mistakes; when editing by hand, use exactly one `PAIRING_TOKEN=...` line.
-</Tip>
-
 ## Verify in CtrlNode
 
-1. Open **System → Bridge Setup** — status should show **Connected** (green).
-2. Complete **Team** or setup **Agent** — agents should appear when registered.
-3. Dispatch a test task — it should move to **In progress** and stream activity.
-
-If the footer shows Bridge offline, see [Configuration](/bridge/configuration) and [Providers](/bridge/providers) for CLI prerequisites.
+1. Open **System → Bridge Setup** — status **Connected** (green).
+2. Open **Team** — agents appear after `sync_*_agents` on connect.
+3. Dispatch a test task — moves to **In progress** with live activity.
 
 ## Run as a service (optional)
 
-The Bridge is a single long-lived process. Use your platform's service manager (`systemd`, Windows Task Scheduler, or a process supervisor) to restart on boot. Point the service at the same user account that owns `AGENTS_FOLDER` and `~/.ctrlnode/.env`.
+Run **`ctrlnode`** as a long-lived process under the same user that owns `BASE_PATH` and `~/.ctrlnode/.env` (`systemd`, Windows Task Scheduler, or a supervisor).
 
 ## Next steps
 
-- [Bridge configuration](/bridge/configuration) — `PROVIDERS`, API keys, timeouts
-- [Providers](/bridge/providers) — install Copilot, Claude, Cursor, etc.
-- [Bridge overview](/bridge/overview) — architecture and routing
+- [Bridge configuration](/bridge/configuration) — `BASE_PATH`, API keys, timeouts
+- [Providers](/bridge/providers) — CLIs including **Hermes**
+- [Bridge overview](/bridge/overview) — routing (no `PROVIDERS` env needed)

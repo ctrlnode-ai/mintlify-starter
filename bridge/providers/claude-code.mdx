@@ -42,7 +42,7 @@ claude login
 | `CLAUDE_MAX_TURNS` | `20` | Max agentic turns |
 | `CLAUDE_TIMEOUT_MINUTES` | `10` | Task timeout |
 | `CLAUDE_SKIP_PERMISSIONS` | `true` | Avoid permission prompts in unattended runs |
-| `AGENTS_FOLDER` | Home | Workspace root |
+| `BASE_PATH` | Home | Workspace root |
 
 No `ANTHROPIC_API_KEY` is required when using CLI login.
 
@@ -50,19 +50,19 @@ No `ANTHROPIC_API_KEY` is required when using CLI login.
 
 1. Create a project with agent type **Claude (CLI)** / `ClaudeCode`
 2. Register agents in **Team**
-3. Ensure `claude` is on `PATH` for the user running `ctrlnode-bridge`
+3. Ensure `claude` is on `PATH` for the user running `ctrlnode`
 
 ## Example `.env`
 
 ```env
 PAIRING_TOKEN=...
 PROVIDERS=claude
-AGENTS_FOLDER=/home/you
+BASE_PATH=/home/you
 ```
 
 ## How dispatch works
 
-1. Bridge creates the task folder under `{AGENTS_FOLDER}/.ctrlnode/tasks/...`
+1. Bridge creates the task folder under `{BASE_PATH}/.ctrlnode/tasks/...`
 2. Writes `CLAUDE.md` with instructions and required output paths
 3. Spawns `claude` with the task prompt; streams events to CtrlNode
 4. Parses terminal tags (`TASK_COMPLETED`, `TASK_FAILED`, `TASK_BLOCKED`) from the reply
