@@ -21,7 +21,7 @@ When agents write files in the workspace, the Bridge notifies the API. Common pa
 | Path pattern | Effect |
 | --- | --- |
 | `tasks/{folder}/output/...` | Output file detected; may advance **Inbox → In progress** and add a message |
-| Other workspace files | File tree refresh for Memory / task artifacts |
+| Other workspace files | File tree refresh for Files / task artifacts |
 
 Task completion also arrives via **`task_complete`** (and related) so Done/Blocked/Failed states stay in sync even if a file event was missed.
 

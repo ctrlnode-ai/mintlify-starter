@@ -1,47 +1,37 @@
 ---
-title: "Projects"
-description: "Workspaces — agents, tasks, memory, and workflows per project"
+title: "Open projects"
+description: "App tour — the /projects list in CtrlNode"
 icon: "folder"
-sidebarTitle: "Projects"
+sidebarTitle: "Open projects"
 ---
 
-## What is a project?
+This page is the **app tour** for the global projects screen. For what a project contains (team, tasks, workflows, work directory), use [Projects overview](/projects/overview).
 
-A **project** is your workspace in CtrlNode. Each project has its own:
+## Where to open it
 
-- Agents (**Team**)
-- Tasks and Kanban board
-- **Memory** (files and instructions)
-- **Workflows** (pipeline definitions)
-- **Routines** (scheduled runs)
-- **Events** (audit stream)
+**Route:** `/projects`
 
-Use one project per product, client, or team.
+From the app header or sidebar, open the **project picker** (CLI badge + name) when you are inside a project — that control takes you back to this list.
 
-![Projects list in CtrlNode](https://raw.githubusercontent.com/ctrlnode-ai/ctrlnode/docs/product-screenshots/docs/product-screenshots/01-projects.png)
+## What you see
 
-## Open Projects
+- **Project cards** — name, **agent type** badge (Claude, Copilot, Cursor, Gemini, Codex, Hermes, OpenClaw, …), and a second line with the **work directory** path or **Bridge workspace home**
+- **+ New project** — opens the create/edit modal (name, slug, optional [project work directory](/projects/project-work-directory), description, agent type)
+- **Project menu** on each card — archive, restore, or delete
 
-Route: `/projects`
-
-- **New project** — name \+ **agent type** (CLI badge: OpenClaw, Cursor, Claude, etc.)
-- **Select** a card to enter the project (sidebar shows CLI \+ project name)
-- **Archive / restore / delete** from the project menu
-
-## Switching projects
-
-Click the **project context** in the sidebar (colored CLI badge \+ name) to return to the project list.
-
-## After you create a project
-
-You are redirected to:
+Selecting a card opens that project’s dashboard:
 
 ```text
 /projects/{projectId}/dashboard
 ```
 
-<Tip>
-  First-time users may complete `/setup` (project → token → agent → task) before seeing the full layout.
-</Tip>
+## First-time users
 
-Next: [Dashboard](/getting-started/dashboard)
+If the org has not finished onboarding, you may be sent through `/setup` (project → token → agent → task) before this list is your main entry point.
+
+## Full reference
+
+Deeper docs live under the **Projects** section in the sidebar:
+
+- [Projects overview](/projects/overview) — Workspace model: team, tasks, files, workflows, routines, events.
+- [Project work directory](/projects/project-work-directory) — Optional Bridge path for WORK DIRECTORY tasks and Files **WORKSPACE**.

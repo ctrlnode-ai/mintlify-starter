@@ -42,7 +42,7 @@ Optional: set `CLAUDE_SDK_EXECUTABLE` to a custom `claude` binary path on Linux.
 | `CLAUDE_SDK_TIMEOUT_MINUTES` | `10` | Task timeout |
 | `CLAUDE_SDK_PERMISSION_MODE` | `bypassPermissions` | `bypassPermissions` \| `acceptEdits` \| `dontAsk` |
 | `CLAUDE_SDK_EXECUTABLE` | — | Path to `claude` binary |
-| `AGENTS_FOLDER` | Home | Workspace root |
+| `BASE_PATH` | Home | Workspace root |
 
 ## Example `.env`
 
@@ -50,7 +50,7 @@ Optional: set `CLAUDE_SDK_EXECUTABLE` to a custom `claude` binary path on Linux.
 PAIRING_TOKEN=...
 PROVIDERS=claude-sdk
 ANTHROPIC_API_KEY=sk-ant-...
-AGENTS_FOLDER=/home/you
+BASE_PATH=/home/you
 ```
 
 ## CtrlNode setup

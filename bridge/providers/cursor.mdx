@@ -40,7 +40,7 @@ CURSOR_API_KEY=crsr_...
 | --- | --- | --- | --- |
 | `CURSOR_API_KEY` | **Yes** | — | Cursor API key |
 | `CURSOR_TIMEOUT_MINUTES` | No | `10` | Task timeout |
-| `AGENTS_FOLDER` | No | Home | Workspace root |
+| `BASE_PATH` | No | Home | Workspace root |
 
 ## Example `.env`
 
@@ -54,7 +54,7 @@ CURSOR_API_KEY=crsr_...
 
 1. Project agent type **Cursor**
 2. Register agents in **Team**
-3. Keep Node.js available to the same user as `ctrlnode-bridge`
+3. Keep Node.js available to the same user as `ctrlnode`
 
 <Note>
   The runner is embedded in the Bridge binary and refreshed on upgrade. You do not install `@cursor/sdk` manually on the host.

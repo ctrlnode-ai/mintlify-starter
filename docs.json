@@ -24,9 +24,16 @@
               "getting-started/routines",
               "getting-started/workflows",
               "getting-started/team",
-              "getting-started/memory",
+              "getting-started/files",
               "getting-started/events",
               "getting-started/bridge-setup"
+            ]
+          },
+          {
+            "group": "Projects",
+            "pages": [
+              "projects/overview",
+              "projects/project-work-directory"
             ]
           },
           {
@@ -51,6 +58,8 @@
             "group": "Tasks",
             "pages": [
               "tasks/overview",
+              "tasks/create-task",
+              "tasks/task-work-modes",
               "tasks/kanban-and-states",
               "tasks/task-detail",
               "tasks/workflow-and-routine-tasks"
@@ -83,7 +92,8 @@
               "bridge/providers/copilot",
               "bridge/providers/gemini",
               "bridge/providers/codex",
-              "bridge/providers/cursor"
+              "bridge/providers/cursor",
+              "bridge/providers/hermes"
             ]
           }
         ]
@@ -159,6 +169,11 @@
     {
       "source": "/development",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/getting-started/memory",
+      "destination": "/getting-started/files",
       "permanent": true
     }
   ]

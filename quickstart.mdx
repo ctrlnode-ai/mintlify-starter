@@ -1,6 +1,6 @@
 ---
 title: "Quickstart"
-description: "Sign in → Project → Token → Agent → Task (full setup guide)"
+description: "Sign in, create a project, pair Bridge, register an agent, and run your first task"
 icon: "rocket"
 sidebarTitle: "Quickstart"
 ---
@@ -35,7 +35,8 @@ When step 4 succeeds, `setup_completed_at` is set and you land in the normal app
 ## Step 1 — Project
 
 - **Project name** and **slug** (auto-filled from the name)
-- **Agent type** — default CLI badge for the project (Claude, Copilot, Cursor, Gemini, Codex, Hermes, OpenClaw)
+- **Agent type** — default CLI badge (Claude, Copilot, Cursor, Gemini, Codex, **Hermes**, OpenClaw)
+- **Project work directory** (optional) — full path on the Bridge machine for [WORK DIRECTORY](/tasks/task-work-modes) tasks
 
 Continue to **Token** with `?projectId=<uuid>`.
 
@@ -65,20 +66,20 @@ On the token step, click **GENERATE TOKEN →**, copy it once, then run:
 <Tabs>
   <Tab title="Windows">
     ```powershell
-    $env:PAIRING_TOKEN="<paste-token>"; ctrlnode-bridge
+    $env:PAIRING_TOKEN="<paste-token>"; ctrlnode
     ```
   </Tab>
   <Tab title="Linux / macOS">
     ```bash
-    PAIRING_TOKEN=<paste-token> ./ctrlnode-bridge
+    PAIRING_TOKEN=<paste-token> ctrlnode
     ```
   </Tab>
 </Tabs>
 
-Or run `ctrlnode-bridge` and complete the interactive wizard (writes `~/.ctrlnode/.env`).
+Installers set **`BASE_PATH`** (workspace parent) and write `~/.ctrlnode/.env`. Run **`ctrlnode`** to start the Bridge.
 
 <Tip>
-  You can create more tokens later under **System → Bridge Setup** (`/system/bridge-tokens`). See [Bridge configuration](/bridge/configuration) for `PROVIDERS` and API keys.
+  More tokens: **System → Bridge Setup**. All providers load automatically — see [Bridge configuration](/bridge/configuration) for `BASE_PATH` and API keys.
 </Tip>
 
 Wait until the UI shows **connected**, then continue.
@@ -93,10 +94,11 @@ Wait until the UI shows **connected**, then continue.
 ## Step 4 — First task
 
 - **Title** and **agent instructions** (markdown supported)
+- **MODE** — **OUTPUT ONLY** (default) or **WORK DIRECTORY** ([details](/tasks/task-work-modes))
 - Optional **input files** uploaded before dispatch
 - Submit sets status to **inbox** and sends work to the Bridge
 
-## What's next
+## What’s next
 
 | Goal | Doc |
 | --- | --- |

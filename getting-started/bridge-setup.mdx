@@ -49,11 +49,21 @@ Installers write `~/.ctrlnode/.env` with `PAIRING_TOKEN` and workspace paths.
 
 ## Run
 
-```bash
-PAIRING_TOKEN=<your-token> ./ctrlnode-bridge
-```
+<Tabs>
+  <Tab title="Windows">
+    ```powershell
+    $env:PAIRING_TOKEN="<your-token>"
+    ctrlnode
+    ```
+  </Tab>
+  <Tab title="Linux / macOS">
+    ```bash
+    PAIRING_TOKEN=<your-token> ctrlnode
+    ```
+  </Tab>
+</Tabs>
 
-Or run `./ctrlnode-bridge` and use the interactive wizard.
+Installers write `~/.ctrlnode/.env` with `PAIRING_TOKEN`, `SAAS_URL`, and **`BASE_PATH`** (workspace parent). See [Install](/bridge/install).
 
 <Tip>
   Open source Bridge: [github.com/ctrlnode-ai/ctrlnode](https://github.com/ctrlnode-ai/ctrlnode)
